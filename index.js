@@ -751,7 +751,10 @@ export function apply(ctx, config = {}) {
   const webServer = (typeof ctx.get === 'function' ? ctx.get('webServer') : null) ?? ctx.webServer ?? null
   if (webServer && typeof webServer.register === 'function') {
     ctx.effect(
-      () => webServer.register({ kind: 'prefix', path: API_ROUTE, handler: (req, res) => handleApi(req, res) }),
+      // auth 显式写 'required'：0.3.0-rc.4 的 webServer.register 缺省就是 required，这里写明
+      // 意图（路由里有 collect/folder/run/feedback 等写动作，不能降成 anonymous），
+      // 也让宿主换缺省值时行为不变。
+      () => webServer.register({ kind: 'prefix', path: API_ROUTE, auth: 'required', handler: (req, res) => handleApi(req, res) }),
       'dsh-baleen: api'
     )
   } else {
