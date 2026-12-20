@@ -71,6 +71,15 @@ test('宿主半导出形状固定', async () => {
   assert.equal(typeof host.apply, 'function')
 })
 
+test('package.json 的宿主契约：engines.dsh 写明兼容范围，客户端不声明失效的注入包', async () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  // 宿主按 engines.dsh 判兼容（含预发布），缺了就等于「任意版本都加载」，0.3 的接口变化不会被拦
+  assert.equal(pkg.engines?.dsh, '^0.3.0-rc.4')
+  assert.equal(pkg.dsh?.client?.platform, 'web')
+  // 客户端只 require react（基线模块），不 import 任何宿主服务；inject 指向不存在的包会被加载器静默跳过
+  assert.equal(pkg.dsh?.client?.inject, undefined)
+})
+
 test('apply 建好家目录、库与偏好文件，并注册服务与前缀路由', async () => {
   const home = freshHome()
   const ctx = makeCtx(home)
@@ -82,6 +91,8 @@ test('apply 建好家目录、库与偏好文件，并注册服务与前缀路�
   assert.equal(ctx.provided.get('baleen'), baleen)
   assert.deepEqual(ctx.registered.map(r => r.path), ['/api/dsh-baleen'])
   assert.equal(ctx.registered[0].kind, 'prefix')
+  // 路由带写动作（collect/folder/run/feedback），鉴权必须显式要 required，不靠宿主缺省
+  assert.equal(ctx.registered[0].auth, 'required')
   assert.deepEqual(ctx.effects, ['dsh-baleen: api', 'dsh-baleen: service', 'dsh-baleen: scheduler', 'dsh-baleen: xhs-mcp'])
 })
 
