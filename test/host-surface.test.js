@@ -73,8 +73,8 @@ test('宿主半导出形状固定', async () => {
 
 test('package.json 的宿主契约：engines.dsh 写明兼容范围，客户端不声明失效的注入包', async () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
-  // 宿主按 engines.dsh 判兼容（含预发布），缺了就等于「任意版本都加载」，0.3 的接口变化不会被拦
-  assert.equal(pkg.engines?.dsh, '^0.3.0-rc.4')
+  // 宿主按 engines.dsh 判兼容（含预发布），缺了就等于「任意版本都加载」，0.4 的接口变化不会被拦
+  assert.equal(pkg.engines?.dsh, '^0.4.0-rc.1')
   assert.equal(pkg.dsh?.client?.platform, 'web')
   // 客户端只 require react（基线模块），不 import 任何宿主服务；inject 指向不存在的包会被加载器静默跳过
   assert.equal(pkg.dsh?.client?.inject, undefined)
